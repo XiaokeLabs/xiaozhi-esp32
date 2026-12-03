@@ -349,6 +349,19 @@ elseif(CONFIG_BOARD_TYPE_ESP_HI)
     set(BOARD_DIR "espressif/esp-hi")
     # Set ESP_HI emoji directory for DEFAULT_ASSETS_EXTRA_FILES
     set(DEFAULT_ASSETS_EXTRA_FILES "${CMAKE_BINARY_DIR}/emoji")
+elseif(CONFIG_BOARD_TYPE_XIAOKE_BREAD_ST7735)
+    set(BOARD_DIR "xiaoke/bread-compact-st7735")
+    set(BUILTIN_TEXT_FONT font_noto_sans_basic_14_1)
+    set(BUILTIN_ICON_FONT font_material_symbols_14_1)
+elseif(CONFIG_BOARD_TYPE_XIAOKE_BREAD_ST7735_3KEY)
+    set(BOARD_DIR "xiaoke/bread-compact-st7735-3key")
+    set(BUILTIN_TEXT_FONT font_noto_sans_basic_14_1)
+    set(BUILTIN_ICON_FONT font_material_symbols_14_1)
+elseif(CONFIG_BOARD_TYPE_XIAOKE_BREAD_ST7789_240_4KEY)
+    set(BOARD_DIR "xiaoke/bread-s3cam-st7789-240-4key")
+    set(BUILTIN_TEXT_FONT font_noto_sans_basic_16_4)
+    set(BUILTIN_ICON_FONT font_material_symbols_16_4)
+    set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_32)
 elseif(CONFIG_BOARD_TYPE_ESP_VOCAT)
     set(BOARD_DIR "espressif/esp-vocat")
     set(BUILTIN_TEXT_FONT font_noto_sans_basic_20_4)
@@ -1193,7 +1206,7 @@ if(CONFIG_BOARD_TYPE_ESP_VOCAT AND IDF_VERSION_MAJOR LESS 6)
         espressif__touch_button_sensor
     )
 endif()
-if(CONFIG_BOARD_TYPE_ESP32_P4_FUNCTION_EV_BOARD)
+if(CONFIG_BOARD_TYPE_ESP32_P4_FUNCTION_EV_BOARD OR CONFIG_BOARD_TYPE_XIAOKE_BREAD_ST7789_240_4KEY)
     list(APPEND MAIN_PRIV_REQUIRES_EXTRA
         esp_driver_sdmmc
         sdmmc

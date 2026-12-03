@@ -1,0 +1,16 @@
+{
+  "manufacturer": "xiaoke",
+  "type": "bread-compact-wifi-s3cam-st7789-240x240-4key",
+  "target": "esp32s3",
+  "builds": [
+    {
+      "name": "bread-compact-wifi-s3cam-st7789-240x240-4key",
+      "sdkconfig_append": [
+        "CONFIG_BOARD_TYPE_XIAOKE_BREAD_ST7789_240_4KEY=y",
+        "CONFIG_ESP_CONSOLE_UART_DEFAULT=y",
+        "CONFIG_ESP_CONSOLE_SECONDARY_NONE=y",
+        "CONFIG_USJ_ENABLE_USB_SERIAL_JTAG=n"
+      ]
+    }
+  ]
+}

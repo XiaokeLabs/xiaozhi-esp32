@@ -652,6 +652,15 @@ choice BOARD_TYPE
     config BOARD_TYPE_WK_ESP32S3_DEV
         bool "WK ESP32-S3 Dev Board (维控智能开发板)"
         depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_XIAOKE_BREAD_ST7735
+        bool "XiaoKe S3 N16R8 ST7735 80x160"
+        depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_XIAOKE_BREAD_ST7735_3KEY
+        bool "XiaoKe S3 N16R8 ST7735 80x160 three-key"
+        depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_XIAOKE_BREAD_ST7789_240_4KEY
+        bool "XiaoKe S3 N16R8 ST7789 240x240 four-key"
+        depends on IDF_TARGET_ESP32S3
     config BOARD_TYPE_XMINI_C3
         bool "Xmini C3"
         depends on IDF_TARGET_ESP32C3

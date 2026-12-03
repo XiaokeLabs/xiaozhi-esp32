@@ -1,0 +1,13 @@
+{
+  "manufacturer": "xiaoke",
+  "type": "bread-compact-wifi-lcd-st7735-80x160-3key",
+  "target": "esp32s3",
+  "builds": [
+    {
+      "name": "bread-compact-wifi-lcd-st7735-80x160-3key",
+      "sdkconfig_append": [
+        "CONFIG_BOARD_TYPE_XIAOKE_BREAD_ST7735_3KEY=y"
+      ]
+    }
+  ]
+}

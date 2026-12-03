@@ -1,0 +1,11 @@
+{
+  "license": "MIT",
+  "upstream": "https://github.com/78/xiaozhi-esp32",
+  "upstream_commit": "a78ca19d5bc9a12ee0853b9f509530276d36aa03",
+  "sources": {
+    "xiaoke-xiaozhi-app/main/boards/xiaoke/bread-compact-st7735-3key/bread_st7735.cc": "fa37e6982396e6ef9798947bb18526c350e5c776525e8435dbe5805c43581b7b",
+    "xiaoke-xiaozhi-app/main/boards/bread-compact-wifi-s3cam/compact_wifi_board_s3cam.cc": "3eec186c50cfb965a1cc3892cf9eceb3215f0855498b8da5d055921595a9b375",
+    "xiaoke-esp32-core/main/boards/xiaoke/bread-s3cam-st7789-240-4key/board_config.h": "ff41fbd212659fec51019b34b9460d1291eba01588e1ecc426067c1dfeb47edc"
+  },
+  "modifications": "240x240 ST7789 with fixed 3.3 V backlight, shared I2S clock, three external keys including a BOOT alias, UART0 console, OV2640 capture and 1-bit TF mounting."
+}
