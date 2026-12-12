@@ -141,11 +141,6 @@ private:
         GetDisplay()->ShowNotification(Lang::Strings::MUTED);
     }
 
-    void audio_volume_maxmum(){
-        GetAudioCodec()->SetOutputVolume(100);
-        GetDisplay()->ShowNotification(Lang::Strings::MAX_VOLUME);
-    }
-
     esp_err_t IoExpanderSetLevel(uint16_t pin_mask, uint8_t level) {
         return esp_io_expander_set_level(io_exp_handle, pin_mask, level);
     }
@@ -278,17 +273,13 @@ private:
             }
         }, this);
 
-        iot_button_register_cb(r_btn_handle, BUTTON_PRESS_DOWN, nullptr, [](void* button_handle, void* usr_data) {
+        iot_button_register_cb(r_btn_handle, BUTTON_SINGLE_CLICK, nullptr, [](void* button_handle, void* usr_data) {
             auto self = static_cast<atk_dnesp32s3_box2_wifi*>(usr_data);
             self->power_save_timer_->WakeUp();
             self->audio_volume_change(true);
         }, this);
 
-        iot_button_register_cb(r_btn_handle, BUTTON_LONG_PRESS_START, nullptr, [](void* button_handle, void* usr_data) {
-            auto self = static_cast<atk_dnesp32s3_box2_wifi*>(usr_data);
-            self->power_save_timer_->WakeUp();
-            self->audio_volume_maxmum();
-        }, this);
+        BootButton::BindRestart(r_btn_handle);
     }
 
     void InitializeSt7789Display() {

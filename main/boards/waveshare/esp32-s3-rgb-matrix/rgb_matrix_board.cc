@@ -1,4 +1,5 @@
 #include <driver/i2c_master.h>
+#include "button.h"
 #include "codecs/box_audio_codec.h"
 #include "config.h"
 #include "rgb_matrix_display.h"
@@ -7,6 +8,7 @@
 
 class CustomBoard : public WifiBoard {
 private:
+    BootButton boot_button_{BOOT_BUTTON_GPIO};
     i2c_master_bus_handle_t i2c_bus_;
     CustomMatrixDisplay* display_;
 

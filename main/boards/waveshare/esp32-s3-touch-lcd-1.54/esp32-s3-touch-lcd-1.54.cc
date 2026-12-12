@@ -55,7 +55,7 @@ class CustomBoard : public WifiBoard {
 private:
     CustomButton pwr_button_;
     CustomButton volume_up_button_;
-    CustomButton volume_down_button_;
+    BootButton volume_down_button_;
     i2c_master_bus_handle_t i2c_bus_;
     LcdDisplay* display_;
     PowerManager* power_manager_ = nullptr;
@@ -254,11 +254,6 @@ private:
             }
             codec->SetOutputVolume(volume);
             GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume/10));
-        });
-
-        volume_down_button_.OnLongPress([this]() {
-            Board::GetInstance().GetAudioCodec()->SetOutputVolume(0);
-            GetDisplay()->ShowNotification(Lang::Strings::MUTED);
         });
 
 #if CONFIG_USE_DEVICE_AEC

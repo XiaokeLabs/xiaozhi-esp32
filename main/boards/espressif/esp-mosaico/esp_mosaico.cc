@@ -181,6 +181,7 @@ private:
     i2c_bus_handle_t shared_i2c_bus_ = nullptr;
     i2c_master_bus_handle_t i2c_bus_ = nullptr;
     i2c_master_bus_handle_t camera_i2c_bus_ = nullptr;
+    BootButton boot_button_{BOOT_BUTTON_GPIO};
     Button ai_button_;
     MosaicoDisplay* display_ = nullptr;
     MosaicoBacklight* backlight_ = nullptr;

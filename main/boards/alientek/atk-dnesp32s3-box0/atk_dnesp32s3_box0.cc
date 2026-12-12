@@ -22,7 +22,7 @@
 class atk_dnesp32s3_box0  : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button right_button_;   
+    BootButton right_button_;
     Button left_button_;    
     Button middle_button_;
     LcdDisplay* display_;
@@ -284,11 +284,6 @@ private:
             }
             codec->SetOutputVolume(volume);
             GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume));
-        });
-
-        right_button_.OnLongPress([this]() {
-            GetAudioCodec()->SetOutputVolume(100);
-            GetDisplay()->ShowNotification(Lang::Strings::MAX_VOLUME);
         });
 
     }
