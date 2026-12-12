@@ -133,10 +133,11 @@ public:
         ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
         ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
         ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel, true));
-        ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel, true));
-        ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, true, false));
+        ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel, false));
+        ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, true, true));
+        ESP_ERROR_CHECK(esp_lcd_panel_set_gap(panel, 0, 80));
         display_ =
-            new SpiLcdDisplay(io, panel, DISPLAY_WIDTH, DISPLAY_HEIGHT, 0, 0, true, false, true);
+            new SpiLcdDisplay(io, panel, DISPLAY_WIDTH, DISPLAY_HEIGHT, 0, 0, true, true, false);
         button_.OnClick([this] {
             auto& app = Application::GetInstance();
             if (app.GetDeviceState() == kDeviceStateStarting) {

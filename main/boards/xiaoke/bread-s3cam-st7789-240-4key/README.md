@@ -18,4 +18,5 @@ LCD, so the application uses UART0 without a secondary USB Serial/JTAG console.
 The pins and board ID match Core. Board sources retain the project's MIT
 license. See `provenance.json` for the files used to derive this adapter.
 
-The LCD image is rotated 90 degrees clockwise from the original panel orientation.
+The LCD image is rotated 180 degrees from the original panel orientation.
+The panel driver offsets the row address by 80 to cover the full 240×240 viewing area in this orientation.
