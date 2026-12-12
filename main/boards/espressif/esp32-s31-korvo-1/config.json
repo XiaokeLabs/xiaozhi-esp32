@@ -1,4 +1,5 @@
 {
+    "camera_orientation": "auto",
     "manufacturer": "espressif",
     "type": "esp32-s31-korvo-1",
     "target": "esp32s31",

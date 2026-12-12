@@ -1,0 +1,4 @@
+config BOARD_ETH_RESET_GPIO
+    int
+    default 51 if BOARD_TYPE_WAVESHARE_ESP32_P4_NANO
+    default -1

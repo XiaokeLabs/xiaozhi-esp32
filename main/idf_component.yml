@@ -60,7 +60,7 @@ dependencies:
     - if: target == esp32p4
       version: ^2.6.0
     - if: target in [esp32s3, esp32s31]
-    - if: target == esp32c5 && $CONFIG{BOARD_TYPE_WAVESHARE_ESP32_C5_TOUCH_LCD_3_5} == True
+    - if: target == esp32c5 && $CONFIG{BOARD_REQUIRES_ESP_VIDEO} == 1
       version: ^2.5.0
 
   espressif/esp_image_effects:
@@ -80,8 +80,7 @@ dependencies:
   waveshare/esp_lcd_touch_cst3530:
     version: ^1.0.0
     rules:
-    # Nest OR expressions so Component Manager also evaluates the C6 branch.
-    - if: target in [esp32p4] || ((target == esp32c5 && $CONFIG{BOARD_TYPE_WAVESHARE_ESP32_C5_TOUCH_LCD_2_8} == True) || (target == esp32c6 && $CONFIG{BOARD_TYPE_WAVESHARE_ESP32_C6_TOUCH_LCD_2_8} == True))
+    - if: target in [esp32p4] || (target in [esp32c5, esp32c6] && $CONFIG{BOARD_REQUIRES_CST3530} == 1)
   lvgl/lvgl: ~9.5.0
   esp_lvgl_port: ~2.9.0
   espressif/esp_io_expander_tca95xx_16bit: ^2.0.2

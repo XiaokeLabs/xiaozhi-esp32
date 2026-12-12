@@ -1,0 +1,7 @@
+set(BUILTIN_TEXT_FONT font_noto_sans_basic_20_4)
+set(BUILTIN_ICON_FONT font_material_symbols_20_4)
+set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_64)
+set(EMOTE_RESOLUTION "360_360")
+set(ESP_VOCAT_ASSETS_STAGING "${CMAKE_BINARY_DIR}/esp-vocat-assets")
+set(EMOTE_EXTERNAL_PATH "${ESP_VOCAT_ASSETS_STAGING}")
+set(BOARD_ASSET_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/boards/espressif/esp-vocat/assets.cmake")

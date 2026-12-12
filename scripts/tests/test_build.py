@@ -563,6 +563,7 @@ class BoardSelectionTests(unittest.TestCase):
     def test_common_and_core_changes_select_representatives(self):
         for path in (
             "main/boards/common/board.cc",
+            "main/boards/Kconfig.selection",
             "main/application.cc",
             "components/esp-ml307/src/at_modem.cc",
             "scripts/build_default_assets.py",
@@ -585,8 +586,7 @@ class BoardSelectionTests(unittest.TestCase):
 
 class BoardMenuTests(unittest.TestCase):
     def test_board_menu_is_sorted_and_matches_cmake(self):
-        kconfig = (ROOT / "main/Kconfig.projbuild").read_text(encoding="utf-8")
-        cmake = (ROOT / "main/CMakeLists.txt").read_text(encoding="utf-8")
+        kconfig = (ROOT / "main/boards/Kconfig.selection").read_text(encoding="utf-8")
         choice = kconfig.split("choice BOARD_TYPE\n", 1)[1].split(
             "endchoice\n", 1
         )[0]
@@ -604,12 +604,7 @@ class BoardMenuTests(unittest.TestCase):
         self.assertEqual(len(labels), len(set(labels)))
         self.assertEqual(
             set(symbols),
-            set(
-                re.findall(
-                    r"(?:if|elseif)\(CONFIG_(BOARD_TYPE_[A-Za-z0-9_]+)\)",
-                    cmake,
-                )
-            ),
+            {symbol.removeprefix("CONFIG_") for symbol, _ in build._board_registry()},
         )
 
         def natural_key(label):
@@ -646,7 +641,7 @@ class BoardMenuTests(unittest.TestCase):
             self.assertNotIn(stale_label, choice)
 
     def test_board_menu_has_explicit_target_defaults(self):
-        kconfig = (ROOT / "main/Kconfig.projbuild").read_text(encoding="utf-8")
+        kconfig = (ROOT / "main/boards/Kconfig.selection").read_text(encoding="utf-8")
         choice = kconfig.split("choice BOARD_TYPE\n", 1)[1].split(
             "endchoice\n", 1
         )[0]

@@ -1,0 +1,9 @@
+choice ESP32_S3_LCD_EV_BOARD_VERSION
+    depends on BOARD_TYPE_ESP32_S3_LCD_EV_BOARD
+    prompt "EV_BOARD Type"
+    default ESP32_S3_LCD_EV_BOARD_V1_4
+    config ESP32_S3_LCD_EV_BOARD_V1_4
+        bool "Espressif ESP32-S3-LCD-EV-Board-MB v1.4"
+    config ESP32_S3_LCD_EV_BOARD_V1_5
+        bool "Espressif ESP32-S3-LCD-EV-Board-MB v1.5"
+endchoice

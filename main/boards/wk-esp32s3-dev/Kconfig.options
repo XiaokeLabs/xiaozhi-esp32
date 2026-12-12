@@ -1,0 +1,34 @@
+choice WK_ESP32S3_DEV_DISPLAY_TYPE
+    depends on BOARD_TYPE_WK_ESP32S3_DEV
+    prompt "WK ESP32S3 DEV Display Type"
+    default WK_ESP32S3_DEV_DISPLAY_OLED
+    help
+        Select display type for WK ESP32S3 DEV board.
+
+    config WK_ESP32S3_DEV_DISPLAY_OLED
+        bool "OLED"
+
+    config WK_ESP32S3_DEV_DISPLAY_LCD
+        bool "LCD"
+
+endchoice
+
+choice WK_BOARD_TYPE
+    depends on BOARD_TYPE_WK_ESP32S3_DEV
+    prompt "BOARD_TYPE_WK_ESP32S3_DEV"
+    default BOARD_NO_MOTOR_CONTROL
+    help
+        Board Type
+    config BOARD_HAVE_MOTOR_CONTROL
+        bool "带电机驱动"
+    config BOARD_NO_MOTOR_CONTROL
+        bool "不带电机驱动"
+endchoice
+
+config BOARD_ACTIVE_OLED_CHOICE
+    bool
+    default y if BOARD_SUPPORTS_OLED_CHOICE_SWITCH && WK_ESP32S3_DEV_DISPLAY_OLED
+
+config BOARD_ACTIVE_LCD_CHOICE
+    bool
+    default y if BOARD_SUPPORTS_LCD_CHOICE_SWITCH && WK_ESP32S3_DEV_DISPLAY_LCD

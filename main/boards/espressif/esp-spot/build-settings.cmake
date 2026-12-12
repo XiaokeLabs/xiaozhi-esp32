@@ -1,0 +1,1 @@
+list(APPEND BOARD_PRIV_REQUIRES espressif__bmi270_sensor)

@@ -1,4 +1,5 @@
 {
+    "camera_orientation": "runtime",
     "manufacturer": "dfrobot",
     "type": "df-s3-ai-cam",
     "target": "esp32s3",

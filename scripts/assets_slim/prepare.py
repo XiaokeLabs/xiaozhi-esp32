@@ -14,12 +14,6 @@ from formats import assets_entries, digest, partition_rows
 
 SOURCE = Path(__file__).resolve().parents[2]
 
-BOARD_DEPENDENCIES={
-    'esp32-c5-touch-lcd-2.8':('waveshare/esp_lcd_touch_cst3530','^1.0.0'),
-    'esp32-c5-touch-lcd-3.5':('espressif/esp_video','^2.5.0'),
-}
-
-
 def boot_font(panel, font_source):
     width,height=panel['width'],panel['height']
     limit=38 if panel.get('screen')=='hub75' else height//2
@@ -141,15 +135,16 @@ def prepare(stage, board, panel, variant, extensions, robot_font, mono_font, emo
     script.write_text(original.replace(anchor,anchor+overlay).replace(stock_merge,merge))
     manifest_path=Path('main/idf_component.yml')
     manifest=(SOURCE/manifest_path).read_text()
-    if board in BOARD_DEPENDENCIES:
-        component,version=BOARD_DEPENDENCIES[board]
-        pattern=rf'^  {re.escape(component)}:\n(?:(?:    .*|)\n)+'
-        match=re.search(pattern,manifest,re.M)
-        assert match and version in match[0] and variant['target']=='esp32c5'
-        # Materialize the exact selected board's upstream dependency branch
-        # before the first configure step, when the board symbol is unavailable.
-        selected=f'  {component}:\n    version: {version}\n    rules:\n    - if: target == esp32c5\n'
-        manifest=manifest[:match.start()]+selected+manifest[match.end():]
+    board_config = json.loads((SOURCE/'main/boards'/variant['board']/'config.json').read_text())
+    build, = (entry for entry in board_config['builds'] if entry['name'] == board)
+    for component, version in build.get('slim_component_versions', {}).items():
+        pattern = rf'^  {re.escape(component)}:\n(?:(?:    .*|)\n)+'
+        match = re.search(pattern, manifest, re.M)
+        if not match or not re.search(rf'^ +version: {re.escape(version)}$', match[0], re.M):
+            raise ValueError(f'{component}: declared version {version} missing from component manifest')
+        target = variant['target']
+        selected = f'  {component}:\n    version: {version}\n    rules:\n    - if: target == {target}\n'
+        manifest = manifest[:match.start()] + selected + manifest[match.end():]
     component_manifest=stage/manifest_path
     if manifest != (SOURCE/manifest_path).read_text():
         component_manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -160,7 +155,7 @@ def prepare(stage, board, panel, variant, extensions, robot_font, mono_font, emo
     geometry=panel and isinstance(panel.get('width'),int) and isinstance(panel.get('height'),int)
     logo=boot_font(panel, robot_font) if geometry and min(panel['width'],panel['height'])>=80 else None
     receipt={'boot_glyph':None,'mono_emotions':None,'board':board}
-    if board in BOARD_DEPENDENCIES:
+    if component_manifest.is_file():
         receipt['component_manifest_sha256']=digest(manifest.encode())
     if logo:
         declaration='    auto large_icon_font = lvgl_theme->large_icon_font()->font();\n'

@@ -26,7 +26,7 @@
 #include <esp_lcd_panel_io.h>
 #include <esp_lcd_panel_ops.h>
 #include <esp_lcd_panel_io_additions.h>
-#include <esp_ota_ops.h>
+#include <esp_system.h>
 
 #define TAG "WaveshareEsp32s3TouchLCD4b"
 
@@ -335,20 +335,7 @@ private:
                 ESP_LOGI(TAG, "Button released after %ums", (unsigned)press_duration);
 
                 if (press_duration < 1000) {
-                    ESP_LOGI(TAG, "Short press detected, switching to factory partition");
-
-                    const esp_partition_t* factory_partition = esp_partition_find_first(
-                        ESP_PARTITION_TYPE_APP,
-                        ESP_PARTITION_SUBTYPE_APP_FACTORY,
-                        nullptr
-                    );
-                    if (factory_partition) {
-                        ESP_LOGI(TAG, "Found factory partition: %s", factory_partition->label);
-                        ESP_ERROR_CHECK(esp_ota_set_boot_partition(factory_partition));
-                        esp_restart();
-                    } else {
-                        ESP_LOGE(TAG, "Factory partition not found");
-                    }
+                    esp_restart();
                 } else {
                     ESP_LOGI(TAG, "Long press detected (>1000ms), no action");
                 }

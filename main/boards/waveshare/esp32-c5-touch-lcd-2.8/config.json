@@ -5,6 +5,9 @@
     "builds": [
         {
             "name": "esp32-c5-touch-lcd-2.8",
+            "slim_component_versions": {
+                "waveshare/esp_lcd_touch_cst3530": "^1.0.0"
+            },
             "sdkconfig_append": [
                 "CONFIG_SPIRAM=y",
                 "CONFIG_SPIRAM_MODE_QUAD=y",

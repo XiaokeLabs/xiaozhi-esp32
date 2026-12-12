@@ -1,4 +1,5 @@
 {
+    "camera_orientation": "runtime",
     "manufacturer": "m5stack",
     "type": "atoms3r-cam-m12-echo-base",
     "target": "esp32s3",

@@ -121,14 +121,14 @@ class BuildDefaultAssetsTest(unittest.TestCase):
 
     def test_esp_hi_emoji_pack_matches_runtime_assets(self):
         """ESP-HI must only pack AAF files that emoji_display actually loads."""
-        cmake = (ROOT / "main" / "CMakeLists.txt").read_text(encoding="utf-8")
+        cmake = (ROOT / "main/boards/espressif/esp-hi/assets.cmake").read_text(encoding="utf-8")
         display = (
             ROOT / "main" / "boards" / "espressif" / "esp-hi" / "emoji_display.cc"
         ).read_text(encoding="utf-8")
 
         # Extract FILES_TO_DOWNLOAD block for ESP_HI.
         match = re.search(
-            r"if\(CONFIG_BOARD_TYPE_ESP_HI\).*?set\(FILES_TO_DOWNLOAD(.*?)\)\n",
+            r"set\(FILES_TO_DOWNLOAD(.*?)\)\n",
             cmake,
             re.S,
         )

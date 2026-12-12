@@ -168,6 +168,10 @@ def envelope(sdk, executable, stock, panel, emoji_root, preserve_emotion_size=Fa
         packed[offset:offset + len(payload)] = payload
     packed = bytes(packed)
     assert partition_rows(packed) == parts
+    for resource in resources:
+        if resource['label'] == 'assets' and resource['copy_size']:
+            start = resource['source_offset']
+            assets_entries(packed[start:start + resource['copy_size']])
     app = {
         'label': new_app['label'], 'source_offset': new_app['offset'], 'partition_size': new_app['size'],
         'image_size': len(executable), 'sha256': digest(executable),

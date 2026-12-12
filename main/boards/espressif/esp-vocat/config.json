@@ -1,4 +1,5 @@
 {
+    "camera_enable": "CONFIG_ESP_VIDEO_ENABLE_USB_UVC_VIDEO_DEVICE",
     "manufacturer": "espressif",
     "type": "esp-vocat",
     "target": "esp32s3",

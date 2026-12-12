@@ -1,4 +1,5 @@
 {
+    "camera_orientation": "runtime",
     "manufacturer": "espressif",
     "type": "esp-sparkbot",
     "target": "esp32s3",

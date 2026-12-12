@@ -14,8 +14,6 @@
 
 #include <esp_log.h>
 #include <esp_lcd_panel_vendor.h>
-#include <esp_ota_ops.h>
-#include <esp_partition.h>
 #include <esp_system.h>
 #include <driver/i2c_master.h>
 #include <driver/spi_master.h>
@@ -157,48 +155,18 @@ private:
     esp_io_expander_handle_t io_expander = NULL;
     PowerSaveTimer* power_save_timer_;
     TaskHandle_t power_button_task_handle_ = nullptr;
-    bool returning_to_brookesia_ = false;
 
     static void PowerButtonTask(void* arg) {
         auto* self = static_cast<WaveshareEsp32s3TouchAMOLED1inch8*>(arg);
         while (true) {
             if (self->pmic_ != nullptr && self->pmic_->ConsumePowerButtonShortPressIrq()) {
-                self->ReturnToBrookesia();
-                break;
+                vTaskDelay(pdMS_TO_TICKS(100));
+                esp_restart();
             }
             vTaskDelay(pdMS_TO_TICKS(100));
         }
         self->power_button_task_handle_ = nullptr;
         vTaskDelete(nullptr);
-    }
-
-    void ReturnToBrookesia() {
-        if (returning_to_brookesia_) {
-            return;
-        }
-        returning_to_brookesia_ = true;
-
-        const esp_partition_t *factory = esp_partition_find_first(
-            ESP_PARTITION_TYPE_APP,
-            ESP_PARTITION_SUBTYPE_APP_FACTORY,
-            nullptr
-        );
-        if (factory == nullptr) {
-            ESP_LOGE(TAG, "Factory partition not found");
-            returning_to_brookesia_ = false;
-            return;
-        }
-
-        esp_err_t err = esp_ota_set_boot_partition(factory);
-        if (err != ESP_OK) {
-            ESP_LOGE(TAG, "Set boot partition failed: %s", esp_err_to_name(err));
-            returning_to_brookesia_ = false;
-            return;
-        }
-
-        ESP_LOGI(TAG, "PWR short press: return to Brookesia factory partition");
-        vTaskDelay(pdMS_TO_TICKS(100));
-        esp_restart();
     }
 
     void InitializePowerSaveTimer() {

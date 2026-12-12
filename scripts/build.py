@@ -4,6 +4,7 @@ import sys
 import os
 import json
 import zipfile
+import functools
 import argparse
 import re
 import subprocess
@@ -38,6 +39,25 @@ _WAKE_WORD_MODEL_PATTERN = re.compile(r"^wn9[sl]?_[a-z0-9_]+$")
 _ESP_SR_KCONFIG = Path(
     "managed_components/espressif__esp-sr/Kconfig.projbuild"
 )
+
+
+def _project_kconfig(path: Path) -> str:
+    """Read project Kconfig including the board-owned options used by menuconfig."""
+    def include(match: re.Match) -> str:
+        files = sorted(path.parent.glob(match[2]))
+        if not files and match[1] == "rsource":
+            raise FileNotFoundError(match[2])
+        return "\n".join(child.read_text(encoding="utf-8") for child in files)
+
+    return re.sub(r'^(rsource|orsource) "([^"]+)"$', include,
+                  path.read_text(encoding="utf-8"), flags=re.MULTILINE)
+
+
+def _selecting_boards(capability: str) -> set[str]:
+    selection = Path("main/boards/Kconfig.selection").read_text(encoding="utf-8")
+    entries = re.findall(r"^    config (BOARD_TYPE_\w+)\n((?:        [^\n]+\n)+)", selection, re.MULTILINE)
+    return {"CONFIG_" + name for name, options in entries
+            if f"select {capability}" in {line.strip() for line in options.splitlines()}}
 
 
 def _emit_build_stage(stage: str) -> None:
@@ -191,7 +211,7 @@ def _collect_languages(
     if not mappings:
         raise RuntimeError(f"No language mappings found in {cmake_path}")
 
-    kconfig = kconfig_path.read_text(encoding="utf-8")
+    kconfig = _project_kconfig(kconfig_path)
     errors: list[str] = []
     languages: list[str] = []
     for symbol, language in mappings:
@@ -231,7 +251,7 @@ def _collect_wake_words(
             "'idf.py reconfigure' before listing wake words."
         )
 
-    content = kconfig_path.read_text(encoding="utf-8")
+    content = _project_kconfig(kconfig_path)
     config_matches = list(re.finditer(
         r"^\s*config SR_WN_([A-Z0-9_]+)\s*$",
         content,
@@ -387,26 +407,6 @@ _DISPLAY_STYLE_SYMBOLS = {
     "wechat": "CONFIG_USE_WECHAT_MESSAGE_STYLE",
     "emote": "CONFIG_USE_EMOTE_MESSAGE_STYLE",
 }
-_DYNAMIC_CAMERA_MIRROR_BOARD_CONFIGS = {
-    # These boards intentionally change orientation at runtime according to the
-    # detected sensor or persisted device state. A compile-time override would
-    # be misleading because that runtime decision would win afterwards.
-    "CONFIG_BOARD_TYPE_DF_S3_AI_CAM",
-    "CONFIG_BOARD_TYPE_ESP_SPARKBOT",
-    "CONFIG_BOARD_TYPE_M5STACK_ATOM_S3R_CAM_M12_ECHO_BASE",
-    "CONFIG_BOARD_TYPE_SEEED_STUDIO_SENSECAP_WATCHER",
-}
-_AUTO_CAMERA_ORIENTATION_BOARD_CONFIGS = {
-    # These boards provide sensor-specific defaults while allowing explicit overrides.
-    "CONFIG_BOARD_TYPE_ESP32_S31_KORVO_1",
-}
-_OPTIONAL_CAMERA_ENABLE_SYMBOLS = {
-    # ESP-VOCAT only constructs EspVideo when its optional USB UVC transport
-    # is enabled. Do not advertise mirror controls for the camera-less default
-    # build, but expose them automatically for an explicitly enabled variant.
-    "CONFIG_BOARD_TYPE_ESP_VOCAT": "CONFIG_ESP_VIDEO_ENABLE_USB_UVC_VIDEO_DEVICE",
-    "CONFIG_BOARD_TYPE_CYBERAI_VOCAT_V2_0": "CONFIG_ESP_VIDEO_ENABLE_USB_UVC_VIDEO_DEVICE",
-}
 # Match both `new Esp32Camera` and `new (std::nothrow) Esp32Camera` (and EspVideo).
 _COMMON_CAMERA_CONSTRUCTOR_RE = re.compile(
     r"\bnew(?:\s*\(\s*std::nothrow\s*\))?\s+Esp(?:32Camera|Video)\b"
@@ -429,7 +429,7 @@ def _kconfig_choice(
     kconfig_path: Path = Path("main/Kconfig.projbuild"),
 ) -> dict[str, Any]:
     """Read a named project choice without trying to reimplement Kconfig."""
-    content = kconfig_path.read_text(encoding="utf-8")
+    content = _project_kconfig(kconfig_path)
     start = re.search(rf"^choice\s+{re.escape(name)}\s*$", content, re.MULTILINE)
     if not start:
         raise ValueError(f"Kconfig choice {name} was not found in {kconfig_path}")
@@ -449,29 +449,7 @@ def _kconfig_choice(
     return {
         "entries": entries,
         "default": default.group(1) if default else None,
-        "board_configs": {
-            f"CONFIG_{symbol}"
-            for symbol in re.findall(r"\b(BOARD_TYPE_[A-Za-z0-9_]+)\b", block)
-        },
         "block": block,
-    }
-
-
-def _kconfig_config_board_dependencies(
-    symbol: str,
-    kconfig_path: Path = Path("main/Kconfig.projbuild"),
-) -> set[str]:
-    """Return CONFIG_BOARD_TYPE_* names mentioned by one config entry."""
-    content = kconfig_path.read_text(encoding="utf-8")
-    start = re.search(rf"^\s*config\s+{re.escape(symbol)}\s*$", content, re.MULTILINE)
-    if not start:
-        raise ValueError(f"Kconfig config {symbol} was not found in {kconfig_path}")
-    remainder = content[start.end():]
-    end = re.search(r"^\s*(?:config\s+|endchoice\s*$|endmenu\s*$)", remainder, re.MULTILINE)
-    block = remainder[:end.start()] if end else remainder
-    return {
-        f"CONFIG_{item}"
-        for item in re.findall(r"\b(BOARD_TYPE_[A-Za-z0-9_]+)\b", block)
     }
 
 
@@ -512,8 +490,7 @@ def _build_option_definitions(
     display_symbols = set(re.findall(r"\bCONFIG_(?:OLED|LCD)_[A-Z0-9_]+\b", source))
     definitions: list[dict[str, Any]] = []
 
-    network_choice = _kconfig_choice("XIAOZHI_NETWORK_TYPE")
-    if board_config in network_choice["board_configs"]:
+    if board_config in _selecting_boards("BOARD_SUPPORTS_NETWORK_CHOICE"):
         definitions.append({
             "key": "network_type",
             "type": "select",
@@ -530,7 +507,8 @@ def _build_option_definitions(
 
     for choice_name in ("DISPLAY_OLED_TYPE", "DISPLAY_LCD_TYPE"):
         choice = _kconfig_choice(choice_name)
-        if board_config not in choice["board_configs"]:
+        capability = "BOARD_SUPPORTS_" + choice_name.split("_")[1] + "_CHOICE"
+        if board_config not in _selecting_boards(capability) | _selecting_boards(capability + "_SWITCH"):
             continue
         # A shared Kconfig choice can contain panels that this board has not
         # implemented. Only expose models selected by its own source/config;
@@ -554,7 +532,7 @@ def _build_option_definitions(
     # no-display boards deliberately do not expose a selector that has no effect.
     if re.search(r"\b[A-Za-z0-9_]*LcdDisplay\b", source):
         style_choice = _kconfig_choice("DISPLAY_STYLE")
-        emote_boards = _kconfig_config_board_dependencies("USE_EMOTE_MESSAGE_STYLE")
+        emote_boards = _selecting_boards("BOARD_SUPPORTS_EMOTE")
         style_choices = [
             {"value": "default", "label": "Default"},
             {"value": "wechat", "label": "WeChat"},
@@ -581,7 +559,7 @@ def _build_option_definitions(
             },
         ))
 
-    aec_boards = _kconfig_config_board_dependencies("USE_DEVICE_AEC")
+    aec_boards = _selecting_boards("BOARD_SUPPORTS_DEVICE_AEC")
     if board_config in aec_boards:
         definitions.append({
             "key": "aec_mode",
@@ -611,7 +589,8 @@ def _build_option_definitions(
             ],
         })
 
-    camera_enable_symbol = _OPTIONAL_CAMERA_ENABLE_SYMBOLS.get(board_config)
+    adapter = json.loads((_BOARDS_DIR / board / "config.json").read_text(encoding="utf-8"))
+    camera_enable_symbol = adapter.get("camera_enable")
     has_common_camera = (
         _COMMON_CAMERA_CONSTRUCTOR_RE.search(source) is not None
         and (
@@ -619,8 +598,8 @@ def _build_option_definitions(
             or assignments.get(camera_enable_symbol) == "y"
         )
     )
-    if has_common_camera and board_config not in _DYNAMIC_CAMERA_MIRROR_BOARD_CONFIGS:
-        if board_config in _AUTO_CAMERA_ORIENTATION_BOARD_CONFIGS:
+    if has_common_camera and adapter.get("camera_orientation") != "runtime":
+        if adapter.get("camera_orientation") == "auto":
             definitions.append({
                 "key": "camera_orientation",
                 "type": "select",
@@ -857,7 +836,7 @@ def _get_board_display_name(
         raise ValueError(f"Board Kconfig file not found: {kconfig_path}")
 
     in_symbol = False
-    for line in kconfig_path.read_text(encoding="utf-8").splitlines():
+    for line in _project_kconfig(kconfig_path).splitlines():
         stripped = line.strip()
         if stripped.startswith("config "):
             if in_symbol:
@@ -1090,6 +1069,8 @@ def _select_variants_for_changes(
     common_changed = False
     global_paths = {
         ".github/workflows/build.yml",
+        "main/boards/registry.txt",
+        "main/boards/Kconfig.selection",
         "CMakeLists.txt",
         "scripts/build_default_assets.py",
         "scripts/build.py",
@@ -1140,41 +1121,14 @@ def _select_variants_for_changes(
 
 def _find_board_config_candidates(board_type: str) -> list[str]:
     """Find all CONFIG_BOARD_TYPE_xxx candidates for the given board_type."""
-    board_path = board_type.strip("/")
-    lines = Path("main/CMakeLists.txt").read_text(encoding="utf-8").splitlines()
-    candidates: list[str] = []
-    branch_symbol: Optional[str] = None
-    branch_lines: list[str] = []
+    path = board_type.strip("/")
+    return [symbol for symbol, directory in _board_registry() if directory == path]
 
-    def finish_branch() -> None:
-        if branch_symbol is None:
-            return
 
-        branch = "\n".join(branch_lines)
-        directory_match = re.search(r'set\(BOARD_DIR\s+"([^"]+)"\)', branch)
-        directory = directory_match.group(1) if directory_match else None
-        if directory == board_path:
-            candidates.append(branch_symbol)
-
-    condition_pattern = re.compile(r"^\s*(?:if|elseif)\(([^)]+)\)")
-    for line in lines:
-        condition_match = condition_pattern.match(line)
-        if condition_match:
-            finish_branch()
-            condition = condition_match.group(1)
-            branch_symbol = (
-                condition if condition.startswith("CONFIG_BOARD_TYPE_") else None
-            )
-            branch_lines = []
-        elif re.match(r"^\s*(?:else|endif)\b", line):
-            finish_branch()
-            branch_symbol = None
-            branch_lines = []
-        elif branch_symbol is not None:
-            branch_lines.append(line)
-    finish_branch()
-
-    return candidates
+@functools.lru_cache(maxsize=1)
+def _board_registry() -> list[tuple[str, str]]:
+    lines = (_BOARDS_DIR / "registry.txt").read_text(encoding="utf-8").splitlines()
+    return [tuple(line.split()) for line in lines if line.startswith("CONFIG_")]
 
 
 def _extract_board_config_from_sdkconfig_append(sdkconfig_append: list[str]) -> Optional[str]:
@@ -1203,7 +1157,7 @@ def _board_config_symbol_exists(
     name = symbol.removeprefix("CONFIG_")
     return bool(re.search(
         rf"^\s*config\s+{re.escape(name)}\s*$",
-        kconfig_path.read_text(encoding="utf-8"),
+        _project_kconfig(kconfig_path),
         re.MULTILINE,
     ))
 
@@ -1216,7 +1170,7 @@ def _symbol_supports_target(symbol: str, target: str) -> bool:
 
     target_flag = f"IDF_TARGET_{target.upper()}"
     symbol = symbol.removeprefix("CONFIG_")
-    lines = kconfig_file.read_text(encoding="utf-8").splitlines()
+    lines = _project_kconfig(kconfig_file).splitlines()
 
     in_symbol = False
     for line in lines:
@@ -1960,7 +1914,7 @@ def main(argv: Optional[list[str]] = None) -> None:
 
     # Check board_type in CMakeLists
     if board_type_input != "all" and not _board_type_exists(board_type_input):
-        print(f"[ERROR] board_type {board_type_input} not found in main/CMakeLists.txt", file=sys.stderr)
+        print(f"[ERROR] board_type {board_type_input} not found in main/boards/registry.txt", file=sys.stderr)
         sys.exit(1)
 
     variants_all = _collect_variants(config_filename=args.config, idf_version=idf_version)
@@ -1986,7 +1940,7 @@ def main(argv: Optional[list[str]] = None) -> None:
     for variant in selected_variants:
         bt = variant["board"]
         if not _board_type_exists(bt):
-            print(f"[ERROR] board_type {bt} not found in main/CMakeLists.txt", file=sys.stderr)
+            print(f"[ERROR] board_type {bt} not found in main/boards/registry.txt", file=sys.stderr)
             sys.exit(1)
         cfg_path = _BOARDS_DIR / bt / args.config
         if bt == board_type_input and not cfg_path.exists():

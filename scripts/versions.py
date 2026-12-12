@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import os
+import re
 import struct
 import zipfile
 import oss2
@@ -60,18 +61,10 @@ def get_app_desc(data):
 
 def get_board_name(folder):
     basename = os.path.basename(folder)
-    if basename.startswith("v0.2"):
-        return "bread-simple"
-    if basename.startswith("v0.3") or basename.startswith("v0.4") or basename.startswith("v0.5") or basename.startswith("v0.6"):
-        if "ML307" in basename:
-            return "bread-compact-ml307"
-        elif "WiFi" in basename:
-            return "bread-compact-wifi"
-        elif "KevinBox1" in basename:
-            return "kevin-box-1"
-    if basename.startswith("v0.7") or basename.startswith("v0.8") or basename.startswith("v0.9") or basename.startswith("v1.") or basename.startswith("v2."):
-        return basename.split("_")[1]
-    raise Exception(f"Unknown board name: {basename}")
+    version, separator, board = basename.partition("_")
+    if separator and board and re.fullmatch(r"v[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?", version):
+        return board
+    raise ValueError(f"Expected a versioned board package directory: {basename}")
 
 def find_app_partition(data):
     partition_begin = 0x8000

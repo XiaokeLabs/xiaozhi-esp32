@@ -1,0 +1,2 @@
+set(BUILTIN_TEXT_FONT font_noto_sans_basic_16_4)
+set(BUILTIN_ICON_FONT font_material_symbols_16_4)
