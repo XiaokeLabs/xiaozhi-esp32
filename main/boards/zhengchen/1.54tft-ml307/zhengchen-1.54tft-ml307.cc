@@ -20,7 +20,7 @@
 
 class ZHENGCHEN_1_54TFT_ML307 : public DualNetworkBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     ZHENGCHEN_LcdDisplay* display_;
@@ -84,10 +84,6 @@ private:
                 }
             }
             app.ToggleChatState();
-        });
-
-        boot_button_.OnLongPress([this]() {
-            SwitchNetworkType();
         });
 
         volume_up_button_.OnClick([this]() {

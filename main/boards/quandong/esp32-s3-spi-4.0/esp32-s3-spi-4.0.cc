@@ -18,7 +18,7 @@
 
 class Qd40LcdBoard : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     i2c_master_bus_handle_t i2c_bus_ = nullptr;
     LcdDisplay* display_ = nullptr;
 

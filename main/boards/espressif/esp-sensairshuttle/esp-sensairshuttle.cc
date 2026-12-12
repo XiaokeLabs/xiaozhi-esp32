@@ -156,7 +156,7 @@ private:
     i2c_master_bus_handle_t i2c_bus_;
     Cst816d* cst816d_;
     Display* display_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
 
     void InitializeI2c()
     {

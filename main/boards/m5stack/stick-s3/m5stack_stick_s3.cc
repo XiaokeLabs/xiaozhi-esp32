@@ -56,7 +56,7 @@ public:
 
 class M5StackStickS3Board : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button user_button_;
     LcdDisplay* display_;
     i2c_master_bus_handle_t i2c_bus_;

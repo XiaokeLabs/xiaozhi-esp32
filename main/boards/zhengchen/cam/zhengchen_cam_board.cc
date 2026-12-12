@@ -80,7 +80,7 @@ class ZhengchenCamBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     i2c_master_dev_handle_t pca9557_handle_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     LcdDisplay* display_ = nullptr;
@@ -150,10 +150,6 @@ private:
                     GetAudioCodec()->SetOutputVolume(60);
                 }
             }
-        });
-
-        boot_button_.OnLongPress([this]() {
-            EnterWifiConfigMode();
         });
 
         volume_up_button_.OnClick([this]() {

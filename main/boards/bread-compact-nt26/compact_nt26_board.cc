@@ -26,7 +26,7 @@ private:
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
     esp_lcd_panel_handle_t panel_ = nullptr;
     Display* display_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     Button touch_button_;
     Button volume_up_button_;
     Button volume_down_button_;

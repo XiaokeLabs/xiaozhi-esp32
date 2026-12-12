@@ -26,7 +26,7 @@
 class AIPILite : public WifiBoard {
    private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button power_button_;
     LcdDisplay* display_;
     PowerManager* power_manager_;
@@ -140,20 +140,6 @@ class AIPILite : public WifiBoard {
                 return;
             }
             app.ToggleChatState();
-        });
-
-        // 设置开机按钮的长按事件（直接进入配网模式）
-        boot_button_.OnLongPress([this]() {
-            // 唤醒电源保存定时器
-            power_save_timer_->WakeUp();
-            // 获取应用程序实例
-            auto& app = Application::GetInstance();
-
-            // 进入配网模式
-            app.SetDeviceState(kDeviceStateWifiConfiguring);
-
-            // 重置WiFi配置以确保进入配网模式
-            EnterWifiConfigMode();
         });
 
         power_button_.OnClick([this]() { power_save_timer_->WakeUp(); });

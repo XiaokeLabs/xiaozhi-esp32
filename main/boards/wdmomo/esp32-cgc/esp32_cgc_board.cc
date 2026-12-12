@@ -61,7 +61,7 @@ static const gc9a01_lcd_init_cmd_t gc9107_lcd_init_cmds[] = {
 
 class ESP32_CGC : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     Button asr_button_;
 

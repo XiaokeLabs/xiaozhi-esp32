@@ -22,7 +22,7 @@
 class MovecallCuicanESP32S3 : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
 
     void InitializeCodecI2c() {

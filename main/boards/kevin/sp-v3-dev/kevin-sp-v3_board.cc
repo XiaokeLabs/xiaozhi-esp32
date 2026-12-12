@@ -20,7 +20,7 @@
 class KEVIN_SP_V3Board : public WifiBoard {
 private:
     i2c_master_bus_handle_t display_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     Esp32Camera* camera_;
 
@@ -42,12 +42,7 @@ private:
                 EnterWifiConfigMode();
                 return;
             }
-        });
-        boot_button_.OnPressDown([this]() {
-            Application::GetInstance().StartListening();
-        });
-        boot_button_.OnPressUp([this]() {
-            Application::GetInstance().StopListening();
+            app.ToggleChatState();
         });
     }
 

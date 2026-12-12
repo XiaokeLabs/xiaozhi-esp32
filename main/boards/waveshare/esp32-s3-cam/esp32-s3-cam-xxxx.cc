@@ -19,33 +19,13 @@
 #include "esp_lcd_panel_vendor.h"
 #include "custom_io_expander_ch32v003.h"
 #include "esp_lcd_st7796.h"
-#include "esp_ota_ops.h"
+#include <esp_system.h>
 
 #define TAG "waveshare_s3_cam_xxxx"
 
 #define LCD_OPCODE_WRITE_CMD        (0x02ULL)
 #define LCD_OPCODE_READ_CMD         (0x0BULL)
 #define LCD_OPCODE_WRITE_COLOR      (0x32ULL)
-
-void switch_to_main(void)
-{
-    const esp_partition_t *factory_part =
-        esp_partition_find_first(ESP_PARTITION_TYPE_APP,
-                                 ESP_PARTITION_SUBTYPE_APP_FACTORY,
-                                 NULL);
-    if (!factory_part) {
-        ESP_LOGE("APP_SWITCH", "未找到 factory 分区");
-        return;
-    }
-
-    esp_err_t err = esp_ota_set_boot_partition(factory_part);
-    if (err == ESP_OK) {
-        ESP_LOGI("APP_SWITCH", "已设置 factory 为启动分区，重启回到主程序");
-        esp_restart();
-    } else {
-        ESP_LOGE("APP_SWITCH", "设置启动分区失败: %s", esp_err_to_name(err));
-    }
-}
 
 class CustomBacklight : public Backlight {
 public:
@@ -66,7 +46,7 @@ protected:
 
 class CustomBoard : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     i2c_master_bus_handle_t i2c_bus_;
     LcdDisplay* display_;
     Esp32Camera* camera_;
@@ -189,10 +169,6 @@ private:
                 return;
             }
             app.ToggleChatState();
-        });
-        boot_button_.OnLongPress([this]() {
-            auto& app = Application::GetInstance();
-            switch_to_main();
         });
 
 #if CONFIG_USE_DEVICE_AEC

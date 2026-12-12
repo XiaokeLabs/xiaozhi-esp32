@@ -32,7 +32,7 @@ class OttoRobot : public WifiBoard {
 private:
     LcdDisplay* display_;
     PowerManager* power_manager_;
-    Button boot_button_;
+    BootButton boot_button_;
     WebSocketControlServer* ws_control_server_;
     HardwareConfig hw_config_;
     AudioCodec* audio_codec_;

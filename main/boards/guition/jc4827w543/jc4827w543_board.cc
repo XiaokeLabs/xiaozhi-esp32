@@ -72,7 +72,7 @@ private:
 
 class JC4827W543Board : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     i2c_master_bus_handle_t touch_i2c_bus_ = nullptr;
     LcdDisplay* display_ = nullptr;
 

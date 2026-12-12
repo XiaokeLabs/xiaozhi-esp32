@@ -12,7 +12,7 @@
 #include "wifi_board.h"
 
 class BreadSt7735 final : public WifiBoard {
-    Button button_{BOOT_BUTTON_GPIO};
+    BootButton button_{BOOT_BUTTON_GPIO};
     Button volume_up_{VOLUME_UP_BUTTON_GPIO};
     Button volume_down_{VOLUME_DOWN_BUTTON_GPIO};
     void ChangeVolume(int delta) {

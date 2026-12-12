@@ -80,7 +80,7 @@ static const nv3023_lcd_init_cmd_t lcd_init_cmds[] = {
 
 class XINGZHI_CUBE_0_85TFT_WIFI : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     SpiLcdDisplay* display_;

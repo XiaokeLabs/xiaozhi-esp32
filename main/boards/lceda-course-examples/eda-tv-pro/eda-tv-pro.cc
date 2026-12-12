@@ -18,7 +18,7 @@
 class eda_tv_pro : public WifiBoard {
 private:
  
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
 
     void InitializeSpi() {

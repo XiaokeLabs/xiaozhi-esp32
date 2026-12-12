@@ -97,7 +97,7 @@ static void CheckDualButtonForOtaSwitch() {
 class CustomBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button up_button_;
     Button down_button_;
     CustomLcdDisplay *display_ = nullptr;
@@ -131,14 +131,6 @@ private:
                 return;
             }
             app.ToggleChatState();
-        });
-
-        boot_button_.OnLongPress([this]() {
-            GetDisplay()->SetChatMessage("system", "OFF");
-            vTaskDelay(pdMS_TO_TICKS(1000));
-            power_->PowerAudioOff();
-            power_->PowerEpdOff();
-            power_->VbatPowerOff();
         });
 
         up_button_.OnClick([this]() {

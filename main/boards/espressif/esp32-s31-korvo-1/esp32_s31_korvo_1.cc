@@ -75,7 +75,7 @@ class Esp32S31Korvo1 : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_ = nullptr;
     adc_oneshot_unit_handle_t adc_handle_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     Button* adc_button_[BSP_ADC_BUTTON_NUM] = {};
     LcdDisplay* display_ = nullptr;
     EspVideo* camera_ = nullptr;

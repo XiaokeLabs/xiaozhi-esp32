@@ -43,7 +43,7 @@ public:
 
 class CustomBoard : public WifiBoard {
 private:
-    CustomButton boot_button_;
+    BootButton boot_button_;
     CustomButton key_plus_button_;
     i2c_master_bus_handle_t i2c_bus_;
     CircularStrip* led_strip_ = nullptr;
@@ -154,11 +154,6 @@ private:
             }
             codec->SetOutputVolume(volume);
             GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume/10));
-        });
-
-        boot_button_.OnLongPress([this]() {
-            Board::GetInstance().GetAudioCodec()->SetOutputVolume(0);
-            GetDisplay()->ShowNotification(Lang::Strings::MUTED);
         });
 
         boot_button_.OnDoubleClick([this]() {

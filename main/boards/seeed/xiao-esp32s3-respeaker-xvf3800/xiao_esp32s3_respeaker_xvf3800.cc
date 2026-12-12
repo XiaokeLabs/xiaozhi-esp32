@@ -118,7 +118,7 @@ void ProbeXvf3800() {
 
 class XiaoEsp32S3ReSpeakerXvf3800Board : public WifiBoard {
 private:
-    Button boot_button_{kBootButtonPin};
+    BootButton boot_button_{kBootButtonPin};
 
     class AudioCodec final : public NoAudioCodec {
     private:

@@ -102,7 +102,7 @@ class Pmic : public Axp2101 {
 
 class CustomBoard : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Pmic* pmic_ = nullptr;
     i2c_master_bus_handle_t i2c_bus_;
     esp_io_expander_handle_t io_expander = NULL;

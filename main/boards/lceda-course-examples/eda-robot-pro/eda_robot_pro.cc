@@ -23,7 +23,7 @@ private:
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
     esp_lcd_panel_handle_t panel_ = nullptr;
     Display* display_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     Button touch_button_;
     void InitializeDisplayI2c() {
         i2c_master_bus_config_t bus_config = {

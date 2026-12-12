@@ -73,7 +73,7 @@ private:
     Cst2xxse *cst226se_;
     Sy6970 *sy6970_;
     LcdDisplay *display_;
-    Button boot_button_;
+    BootButton boot_button_;
     PowerSaveTimer* power_save_timer_;
 
     void InitializePowerSaveTimer() {

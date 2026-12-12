@@ -72,7 +72,7 @@ private:
 
 class WaveshareEsp32C5TouchLcd35 : public WifiBoard {
 private:
-    Button boot_button_{BOOT_BUTTON_GPIO};
+    BootButton boot_button_{BOOT_BUTTON_GPIO};
     i2c_master_bus_handle_t i2c_bus_ = nullptr;
     esp_io_expander_handle_t io_expander_ = nullptr;
     XPowersAXP2101 pmic_;

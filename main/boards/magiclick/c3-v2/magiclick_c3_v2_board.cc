@@ -86,7 +86,7 @@ static const gc9a01_lcd_init_cmd_t gc9107_lcd_init_cmds[] = {
 class magiclick_c3_v2 : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     GC9107Display* display_;
     PowerSaveTimer* power_save_timer_;
 
@@ -130,18 +130,13 @@ private:
 
     void InitializeButtons() {
         boot_button_.OnClick([this]() {
+            power_save_timer_->WakeUp();
             auto& app = Application::GetInstance();
             if (app.GetDeviceState() == kDeviceStateStarting) {
                 EnterWifiConfigMode();
                 return;
             }
-        });
-        boot_button_.OnPressDown([this]() {
-            power_save_timer_->WakeUp();
-            Application::GetInstance().StartListening();
-        });
-        boot_button_.OnPressUp([this]() {
-            Application::GetInstance().StopListening();
+            app.ToggleChatState();
         });
     }
 

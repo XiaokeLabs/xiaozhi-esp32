@@ -189,9 +189,7 @@ private:
             }
             app.ToggleChatState();
         }, this);
-        iot_button_register_cb(boot_btn, BUTTON_LONG_PRESS_START, nullptr, [](void* button_handle, void* usr_data) {
-            // 长按无处理
-        }, this);
+        BootButton::BindRestart(boot_btn);
 
         // Power Button
         button_config_t pwr_btn_config = {

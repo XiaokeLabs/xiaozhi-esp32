@@ -17,7 +17,7 @@
 
 class DfrobotEsp32S3AiCam : public WifiBoard {
  private:
-    Button boot_button_;
+    BootButton boot_button_;
     EspVideo* camera_;
 
     void InitializeButtons() {

@@ -53,7 +53,7 @@ private:
     esp_lcd_panel_handle_t panel_ = nullptr;
     Display* display_ = nullptr;
     Pmic* pmic_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     PowerSaveTimer* power_save_timer_;
@@ -160,24 +160,18 @@ private:
     }
 
     void InitializeButtons() {
-        boot_button_.OnPressDown([this]() {
-            power_save_timer_->WakeUp();
-            auto& app = Application::GetInstance();
-            app.StartListening();
-        });
-        boot_button_.OnPressUp([this]() {
-            auto& app = Application::GetInstance();
-            app.StopListening();
-        });
         boot_button_.OnClick([this]() {
+            power_save_timer_->WakeUp();
             auto& app = Application::GetInstance();
             if (GetNetworkType() == NetworkType::WIFI) {
                 if (app.GetDeviceState() == kDeviceStateStarting) {
                     // cast to WifiBoard
                     auto& wifi_board = static_cast<WifiBoard&>(GetCurrentBoard());
                     wifi_board.EnterWifiConfigMode();
+                    return;
                 }
             }
+            app.ToggleChatState();
         });
         boot_button_.OnDoubleClick([this]() {
             auto& app = Application::GetInstance();

@@ -29,7 +29,7 @@
 
 class ESP32_CGC_144 : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     Button asr_button_;
     PowerSaveTimer* power_save_timer_;

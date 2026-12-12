@@ -13,7 +13,7 @@
 
 class DoitS3AiBox : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button touch_button_;
     Button volume_up_button_;
     Button volume_down_button_;
@@ -47,15 +47,6 @@ private:
             if(click_times==3) {
                 click_times = 0;
                 EnterWifiConfigMode();
-            }
-        });
-
-        boot_button_.OnLongPress([this]() {
-            if(click_times>=3) {
-                EnterWifiConfigMode();
-            } else {
-                click_times = 0;
-                check_time = 0;
             }
         });
 

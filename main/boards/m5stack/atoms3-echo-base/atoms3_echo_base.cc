@@ -69,7 +69,7 @@ private:
 
     i2c_master_bus_handle_t i2c_bus_;
     Display* display_;
-    Button boot_button_;
+    BootButton boot_button_;
     bool is_echo_base_connected_ = false;
     void InitializeI2c() {
         // Initialize I2C peripheral

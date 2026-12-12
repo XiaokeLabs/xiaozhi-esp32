@@ -62,7 +62,7 @@ private:
 
 class FreenoveESP32S3Display : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay *display_;
     i2c_master_bus_handle_t codec_i2c_bus_;
     TouchDriver touch_;

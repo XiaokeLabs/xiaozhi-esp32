@@ -1,5 +1,6 @@
 #include <esp_lcd_panel_vendor.h>
 #include <esp_log.h>
+#include <esp_system.h>
 #include "settings.h"
 #include "application.h"
 #include "assets/lang_config.h"
@@ -96,6 +97,8 @@ class YunliaoS3 : public DualNetworkBoard {
     }
 
     void InitializeButtons() {
+        // This key also powers on the board. Arm restart only after its initial release.
+        boot_button_.OnLongPress(esp_restart);
         boot_button_.OnClick([this]() {
             power_save_timer_->WakeUp();
             auto& app = Application::GetInstance();
@@ -123,12 +126,6 @@ class YunliaoS3 : public DualNetworkBoard {
                     wifi_board.EnterWifiConfigMode();
                 }
             }, 3);
-        boot_button_.OnLongPress([this]() {
-            ESP_LOGI(TAG, "Button LongPress to Sleep");
-            display_->SetStatus(Lang::Strings::PLEASE_WAIT);
-            vTaskDelay(pdMS_TO_TICKS(2000));
-            power_manager_->Sleep();
-        });
     }
     void InitializeSt7789Display() {
         esp_lcd_panel_io_handle_t panel_io = nullptr;

@@ -38,7 +38,7 @@ private:
 
     Pi4ioe* pi4ioe_;
 
-    Button face_button_;
+    BootButton face_button_;
 
     void InitializeI2c() {
         // Initialize I2C peripheral

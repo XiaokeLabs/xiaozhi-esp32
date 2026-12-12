@@ -53,7 +53,7 @@ public:
 class LilygoTDisplayP4Board : public WifiBoard {
 public:
     i2c_master_bus_handle_t audio_codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay *display_;
     esp_lcd_panel_handle_t mipi_dpi_panel_;
     esp_timer_handle_t touchpad_timer_;

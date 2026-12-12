@@ -46,7 +46,7 @@ public:
 class atk_dnesp32s3 : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     XL9555* xl9555_;
     EspVideo* camera_;

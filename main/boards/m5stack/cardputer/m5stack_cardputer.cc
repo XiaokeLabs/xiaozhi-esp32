@@ -26,7 +26,7 @@
 class M5StackCardputerBoard : public WifiBoard {
 private:
     LcdDisplay* display_;
-    Button boot_button_;
+    BootButton boot_button_;
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
     esp_lcd_panel_handle_t panel_ = nullptr;
     MatrixKeyboard* keyboard_ = nullptr;

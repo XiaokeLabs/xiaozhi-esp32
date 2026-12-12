@@ -2,6 +2,7 @@
 
 #include <button_gpio.h>
 #include <esp_log.h>
+#include <esp_system.h>
 
 #define TAG "Button"
 
@@ -33,6 +34,22 @@ Button::Button(gpio_num_t gpio_num, bool active_high, uint16_t long_press_time, 
         .disable_pull = false
     };
     ESP_ERROR_CHECK(iot_button_new_gpio_device(&button_config, &gpio_config, &button_handle_));
+}
+
+BootButton::BootButton(gpio_num_t gpio_num, bool active_high, uint16_t long_press_time,
+                       uint16_t short_press_time, bool enable_power_save)
+    : Button(gpio_num, active_high, long_press_time, short_press_time, enable_power_save) {
+    BindRestart(button_handle_);
+}
+
+BootButton::BootButton(button_handle_t handle) : Button(handle) { BindRestart(button_handle_); }
+
+void BootButton::BindRestart(button_handle_t handle) {
+    if (handle == nullptr) {
+        return;
+    }
+    ESP_ERROR_CHECK(iot_button_register_cb(
+        handle, BUTTON_LONG_PRESS_START, nullptr, [](void*, void*) { esp_restart(); }, nullptr));
 }
 
 Button::~Button() {

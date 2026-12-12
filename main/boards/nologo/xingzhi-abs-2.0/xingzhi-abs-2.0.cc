@@ -34,7 +34,7 @@ typedef enum {
 class XINGZHI_ABS_2_0 : public DualNetworkBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     // SpiLcdDisplay* display_;

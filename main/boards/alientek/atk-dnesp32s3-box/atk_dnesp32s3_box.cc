@@ -129,7 +129,7 @@ class atk_dnesp32s3_box : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     i2c_master_dev_handle_t xl9555_handle_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     XL9555_IN* xl9555_in_;
     bool es8311_detected_ = false;

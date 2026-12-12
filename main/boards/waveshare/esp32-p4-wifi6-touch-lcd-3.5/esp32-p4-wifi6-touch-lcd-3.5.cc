@@ -20,7 +20,7 @@
 class WaveshareEsp32p4 : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay *display_;
     EspVideo* camera_ = nullptr;
 

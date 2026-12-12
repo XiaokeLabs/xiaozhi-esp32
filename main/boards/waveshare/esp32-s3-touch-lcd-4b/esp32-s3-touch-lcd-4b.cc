@@ -106,7 +106,7 @@ class WaveshareEsp32s3TouchLCD4b : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     Pmic* pmic_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     esp_io_expander_handle_t io_expander = NULL;
     PowerSaveTimer* power_save_timer_;

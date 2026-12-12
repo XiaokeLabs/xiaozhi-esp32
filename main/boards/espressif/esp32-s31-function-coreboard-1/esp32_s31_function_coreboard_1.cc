@@ -10,7 +10,7 @@
 class Esp32S31FunctionCoreBoard1 : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
 
     void InitializeCodecI2c() {
         i2c_master_bus_config_t i2c_bus_config = {

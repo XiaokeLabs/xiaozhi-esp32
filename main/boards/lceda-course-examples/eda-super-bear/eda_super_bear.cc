@@ -18,7 +18,7 @@ extern void InitializeEdaSuperBearController();
 class EdaSuperBear : public WifiBoard {
 private:
     Display* display_;
-    Button boot_button_;
+    BootButton boot_button_;
 
     void InitializeDisplay() {
         display_ = new NoDisplay();

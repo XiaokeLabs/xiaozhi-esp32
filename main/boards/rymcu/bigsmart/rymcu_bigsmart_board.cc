@@ -67,7 +67,7 @@ public:
 class RymcuBigsmartBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
     Pca9557* pca9557_;
     Esp32Camera* camera_;

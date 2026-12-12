@@ -52,7 +52,7 @@ static const ili9341_lcd_init_cmd_t vendor_specific_init[] = {
 
 class Esp32S3Korvo2V3Board : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button* adc_button_[BSP_ADC_BUTTON_NUM];
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
     adc_oneshot_unit_handle_t bsp_adc_handle = NULL;

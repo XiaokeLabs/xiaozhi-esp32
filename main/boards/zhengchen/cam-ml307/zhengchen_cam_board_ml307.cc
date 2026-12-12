@@ -80,7 +80,7 @@ class ZhengchenCamBoard_ML307 : public DualNetworkBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     i2c_master_dev_handle_t pca9557_handle_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     LcdDisplay* display_ = nullptr;
@@ -152,13 +152,6 @@ private:
                     app.SetAecMode(app.GetAecMode() == kAecOff ? kAecOnDeviceSide : kAecOff);
                     GetAudioCodec()->SetOutputVolume(60);
                 }
-            }
-        });
-
-        boot_button_.OnLongPress([this]() {
-            auto& app = Application::GetInstance();
-            if (app.GetDeviceState() == kDeviceStateStarting || app.GetDeviceState() == kDeviceStateWifiConfiguring) {
-                SwitchNetworkType();
             }
         });
 

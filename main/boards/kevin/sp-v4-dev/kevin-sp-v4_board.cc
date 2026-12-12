@@ -16,7 +16,7 @@
 
 class KEVIN_SP_V4Board : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_;
     i2c_master_bus_handle_t i2c_bus_;
     Esp32Camera* camera_;
@@ -56,12 +56,7 @@ private:
                 EnterWifiConfigMode();
                 return;
             }
-        });
-        boot_button_.OnPressDown([this]() {
-            Application::GetInstance().StartListening();
-        });
-        boot_button_.OnPressUp([this]() {
-            Application::GetInstance().StopListening();
+            app.ToggleChatState();
         });
     }
 

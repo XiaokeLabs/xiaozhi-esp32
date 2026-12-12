@@ -24,7 +24,7 @@ private:
     i2c_master_bus_handle_t i2c_handle_;
     bq27220_handle_t bq27220 = NULL;
     esp_io_expander_handle_t expander = NULL;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay *display_;
     PowerSaveTimer* power_save_timer_;
 

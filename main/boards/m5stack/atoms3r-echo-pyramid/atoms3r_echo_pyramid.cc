@@ -549,7 +549,7 @@ private:
     PyramidStatusLed led_;
     Lp5562* lp5562_ = nullptr;
     Display* display_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     bool is_pyramid_connected_ = false;
 
     void InitializeI2c() {

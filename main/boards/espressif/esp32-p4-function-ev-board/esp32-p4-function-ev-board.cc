@@ -28,7 +28,7 @@
 class ESP32P4FunctionEvBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_ = nullptr;
     esp_lcd_dsi_bus_handle_t dsi_bus_ = nullptr;
     esp_ldo_channel_handle_t dsi_phy_power_ = nullptr;

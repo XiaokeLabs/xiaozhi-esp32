@@ -70,7 +70,7 @@ public:
 class CustomBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button pwr_button_;
     esp_lcd_panel_handle_t panel_handle = NULL;
     esp_lcd_panel_io_handle_t io_handle = NULL;
@@ -163,14 +163,7 @@ private:
                 EnterWifiConfigMode();
                 return;
             }
-        });
-
-        boot_button_.OnPressDown([this]() {
-            Application::GetInstance().StartListening();
-        });
-
-        boot_button_.OnPressUp([this]() {
-            Application::GetInstance().StopListening();
+            app.ToggleChatState();
         });
 
         pwr_button_.OnLongPress([this]() {

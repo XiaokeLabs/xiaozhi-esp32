@@ -25,7 +25,7 @@ private:
     i2c_master_bus_handle_t i2c_bus_;
     Button volume_up_button_;
     Button volume_down_button_;
-    Button boot_button_;
+    BootButton boot_button_;
     PowerManager* power_manager_;
     PowerSaveTimer* power_save_timer_;
     Display* display_;
@@ -104,9 +104,6 @@ private:
             }
             app.ToggleChatState();
         });
-
-        boot_button_.OnLongPress(
-            [this]() { Application::GetInstance().Schedule([this]() { EnterWifiConfigMode(); }); });
 
         volume_up_button_.OnClick([this]() {
             power_save_timer_->WakeUp();

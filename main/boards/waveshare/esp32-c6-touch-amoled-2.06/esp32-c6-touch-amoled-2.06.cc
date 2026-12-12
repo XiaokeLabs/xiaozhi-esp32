@@ -142,7 +142,7 @@ class WaveshareEsp32c6TouchAMOLED2inch06 : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     Pmic* pmic_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     CustomLcdDisplay* display_;
     CustomBacklight* backlight_;
     PowerSaveTimer* power_save_timer_;

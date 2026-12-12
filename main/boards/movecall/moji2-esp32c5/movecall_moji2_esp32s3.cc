@@ -5,7 +5,6 @@
 #include "button.h"
 #include "config.h"
 #include "led/single_led.h"
-#include "press_to_talk_mcp_tool.h"
 
 #include <esp_log.h>
 #include <esp_efuse_table.h>
@@ -216,10 +215,9 @@ static const st77916_lcd_init_cmd_t lcd_init_cmds[] = {
 class MovecallMoji2ESP32C5 : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
 
-    PressToTalkMcpTool* press_to_talk_tool_ = nullptr;
 
     PowerSaveTimer* power_save_timer_ = nullptr;
     AdcBatteryMonitor* adc_battery_monitor_ = nullptr;
@@ -324,34 +322,17 @@ private:
 
     void InitializeButtons() {
         boot_button_.OnClick([this]() {
+            if (power_save_timer_) {
+                power_save_timer_->WakeUp();
+            }
             auto& app = Application::GetInstance();
             // During startup (before connected), pressing BOOT enters config mode without reboot
             if (app.GetDeviceState() == kDeviceStateStarting) {
                 EnterWifiConfigMode();
                 return;
             }
-            if (!press_to_talk_tool_ || !press_to_talk_tool_->IsPressToTalkEnabled()) {
-                app.ToggleChatState();
-            }
+            app.ToggleChatState();
         });
-        boot_button_.OnPressDown([this]() {
-            if (power_save_timer_) {
-                power_save_timer_->WakeUp();
-            }
-            if (press_to_talk_tool_ && press_to_talk_tool_->IsPressToTalkEnabled()) {
-                Application::GetInstance().StartListening();
-            }
-        });
-        boot_button_.OnPressUp([this]() {
-            if (press_to_talk_tool_ && press_to_talk_tool_->IsPressToTalkEnabled()) {
-                Application::GetInstance().StopListening();
-            }
-        });
-    }
-
-    void InitializeTools() {
-        press_to_talk_tool_ = new PressToTalkMcpTool();
-        press_to_talk_tool_->Initialize();
     }
 
 public:
@@ -362,7 +343,6 @@ public:
         InitializeSpi();
         InitializeSt77916Display();
         InitializeButtons();
-        InitializeTools();
         GetBacklight()->RestoreBrightness();
     }
 

@@ -19,7 +19,7 @@
 
 class AIVOX3 : public DualNetworkBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     PowerManager* power_manager_;
@@ -106,14 +106,6 @@ private:
                 }
             }
             app.ToggleChatState();
-        });
-
-        boot_button_.OnLongPress([this]() {
-            auto& app = Application::GetInstance();
-            if (app.GetDeviceState() == kDeviceStateStarting ||
-                app.GetDeviceState() == kDeviceStateWifiConfiguring) {
-                SwitchNetworkType();
-            }
         });
 
 #if CONFIG_USE_DEVICE_AEC

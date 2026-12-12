@@ -423,7 +423,7 @@ static const st77916_lcd_init_cmd_t vendor_specific_init_version_2[] = {
 class WaveshareEsp32s3TouchLcd1_85B : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
     PowerSaveTimer* power_save_timer_;
 

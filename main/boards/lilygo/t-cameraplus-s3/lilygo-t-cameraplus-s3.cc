@@ -70,7 +70,7 @@ private:
     Cst816x *cst816d_;
     Pmic* pmic_;
     LcdDisplay *display_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button key1_button_;
     PowerSaveTimer* power_save_timer_;
     EspVideo* camera_;

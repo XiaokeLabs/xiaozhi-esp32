@@ -20,7 +20,7 @@
 
 class DuChatX : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay *display_;
     PowerManager *power_manager_;
     PowerSaveTimer *power_save_timer_;

@@ -63,7 +63,7 @@ static const gc9a01_lcd_init_cmd_t gc9107_lcd_init_cmds[] = {
 class CompactWifiBoardS3Cam : public WifiBoard {
 private:
  
-    Button boot_button_;
+    BootButton boot_button_;
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
     LcdDisplay* display_;
 #endif

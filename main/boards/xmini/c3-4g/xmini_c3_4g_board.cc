@@ -4,12 +4,10 @@
 #include "application.h"
 #include "button.h"
 #include "led/single_led.h"
-#include "mcp_server.h"
 #include "settings.h"
 #include "config.h"
 #include "sleep_timer.h"
 #include "adc_battery_monitor.h"
-#include "press_to_talk_mcp_tool.h"
 
 #include <esp_log.h>
 #include <esp_efuse_table.h>
@@ -25,10 +23,9 @@ private:
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
     esp_lcd_panel_handle_t panel_ = nullptr;
     Display* display_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     SleepTimer* sleep_timer_ = nullptr;
     AdcBatteryMonitor* adc_battery_monitor_ = nullptr;
-    PressToTalkMcpTool* press_to_talk_tool_ = nullptr;
 
     void InitializeBatteryMonitor() {
         adc_battery_monitor_ = new AdcBatteryMonitor(ADC_UNIT_1, ADC_CHANNEL_4, 100000, 100000, GPIO_NUM_12);
@@ -136,25 +133,8 @@ private:
     void InitializeButtons() {
         boot_button_.OnClick([this]() {
             auto& app = Application::GetInstance();
-            if (!press_to_talk_tool_ || !press_to_talk_tool_->IsPressToTalkEnabled()) {
-                app.ToggleChatState();
-            }
+            app.ToggleChatState();
         });
-        boot_button_.OnPressDown([this]() {
-            if (press_to_talk_tool_ && press_to_talk_tool_->IsPressToTalkEnabled()) {
-                Application::GetInstance().StartListening();
-            }
-        });
-        boot_button_.OnPressUp([this]() {
-            if (press_to_talk_tool_ && press_to_talk_tool_->IsPressToTalkEnabled()) {
-                Application::GetInstance().StopListening();
-            }
-        });
-    }
-
-    void InitializeTools() {
-        press_to_talk_tool_ = new PressToTalkMcpTool();
-        press_to_talk_tool_->Initialize();
     }
 
 public:
@@ -166,7 +146,6 @@ public:
         InitializeCodecI2c();
         InitializeSsd1306Display();
         InitializeButtons();
-        InitializeTools();
     }
 
     virtual Led* GetLed() override {

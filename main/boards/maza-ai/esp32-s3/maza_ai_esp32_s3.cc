@@ -21,7 +21,7 @@ class MazaAiEsp32S3 : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     Display* display_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     Button touch_button_;
     Button volume_up_button_;
     Button volume_down_button_;

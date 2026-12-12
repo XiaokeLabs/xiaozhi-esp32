@@ -43,7 +43,7 @@ static const ili9341_lcd_init_cmd_t vendor_specific_init[] = {
 class QuandongS3DevBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay* display_ = nullptr;
 
     void InitializeI2c() {

@@ -33,6 +33,20 @@ protected:
     std::function<void()> on_multiple_click_;
 };
 
+// BOOT reserves the entire hold gesture for restart. Board actions run only on clicks.
+class BootButton final : private Button {
+public:
+    explicit BootButton(gpio_num_t gpio_num, bool active_high = false, uint16_t long_press_time = 0,
+                        uint16_t short_press_time = 0, bool enable_power_save = false);
+    explicit BootButton(button_handle_t handle);
+
+    using Button::OnClick;
+    using Button::OnDoubleClick;
+    using Button::OnMultipleClick;
+
+    static void BindRestart(button_handle_t handle);
+};
+
 #if CONFIG_SOC_ADC_SUPPORTED
 class AdcButton : public Button {
 public:

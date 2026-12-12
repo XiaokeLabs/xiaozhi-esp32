@@ -15,7 +15,7 @@
 class KevinBoxBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     CircularStrip* led_strip_;
 
     void InitializeCodecI2c() {
@@ -50,12 +50,7 @@ private:
                 EnterWifiConfigMode();
                 return;
             }
-        });
-        boot_button_.OnPressDown([this]() {
-            Application::GetInstance().StartListening();
-        });
-        boot_button_.OnPressUp([this]() {
-            Application::GetInstance().StopListening();
+            app.ToggleChatState();
         });
     }
 

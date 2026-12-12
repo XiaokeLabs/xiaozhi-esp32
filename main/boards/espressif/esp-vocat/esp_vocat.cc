@@ -481,7 +481,7 @@ private:
     i2c_bus_handle_t shared_i2c_bus_handle_ = nullptr;
     Cst816s* cst816s_;
     Charge* charge_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_ = nullptr;
     PwmBacklight* backlight_ = nullptr;
     esp_timer_handle_t touchpad_timer_;

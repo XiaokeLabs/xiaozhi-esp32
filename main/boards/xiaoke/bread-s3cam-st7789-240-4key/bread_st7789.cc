@@ -39,7 +39,7 @@ button_handle_t CreatePrimaryButton() {
 }  // namespace
 
 class BreadSt7789Square final : public WifiBoard {
-    Button button_{CreatePrimaryButton()};
+    BootButton button_{CreatePrimaryButton()};
     Button volume_up_{VOLUME_UP_BUTTON_GPIO};
     Button volume_down_{VOLUME_DOWN_BUTTON_GPIO};
     void ChangeVolume(int delta) {
@@ -147,9 +147,6 @@ public:
         });
         volume_up_.OnClick([this] { ChangeVolume(10); });
         volume_down_.OnClick([this] { ChangeVolume(-10); });
-        button_.OnLongPress([] {
-            Application::GetInstance().Schedule([] { Application::GetInstance().Reboot(); });
-        });
         InitializeCamera();
         MountTfCard();
     }

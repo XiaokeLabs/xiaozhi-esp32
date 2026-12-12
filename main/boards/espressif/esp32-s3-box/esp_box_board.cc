@@ -38,7 +38,7 @@ static const ili9341_lcd_init_cmd_t vendor_specific_init[] = {
 class EspBox3Board : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
 
     void InitializeI2c() {

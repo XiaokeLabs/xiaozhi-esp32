@@ -496,7 +496,7 @@ private:
     i2c_bus_handle_t shared_i2c_bus_handle_ = nullptr;
     Cst816s* cst816s_ = nullptr;
     Charge* charge_ = nullptr;
-    Button boot_button_;
+    BootButton boot_button_;
     std::unique_ptr<Button> power_button_;
     bool power_key_armed_ = false;
     bool power_key_pressed_ = false;

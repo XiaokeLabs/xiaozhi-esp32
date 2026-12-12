@@ -64,7 +64,7 @@ class Spotpear_esp32_s3_lcd_1_54 : public WifiBoard {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
     i2c_master_bus_handle_t i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
     esp_timer_handle_t touchpad_timer_;
     Cst816d* cst816d_;

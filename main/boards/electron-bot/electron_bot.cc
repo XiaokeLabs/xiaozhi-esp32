@@ -28,7 +28,7 @@ class ElectronBot : public WifiBoard {
 private:
     Display* display_;
     PowerManager* power_manager_;
-    Button boot_button_;
+    BootButton boot_button_;
     WebSocketControlServer* ws_control_server_;
 
     void InitializePowerManager() {

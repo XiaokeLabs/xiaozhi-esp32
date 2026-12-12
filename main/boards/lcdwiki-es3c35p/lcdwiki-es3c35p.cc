@@ -222,7 +222,7 @@ public:
 
 class LCDWikiES3C35P_Board : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     i2c_master_bus_handle_t i2c_bus_;
     ST77922_Display* display_;
 

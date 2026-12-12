@@ -20,7 +20,7 @@
 
 class XINGZHI_CUBE_1_54TFT_ML307 : public DualNetworkBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     SpiLcdDisplay* display_;

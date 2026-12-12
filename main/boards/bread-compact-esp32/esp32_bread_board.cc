@@ -18,7 +18,7 @@
 
 class CompactWifiBoard : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button touch_button_;
     Button asr_button_;
 

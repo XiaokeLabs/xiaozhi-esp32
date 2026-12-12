@@ -54,7 +54,7 @@ private:
     i2c_master_bus_handle_t i2c_bus_;
     Cst816x *cst816d_;
     LcdDisplay *display_;
-    Button boot_button_;
+    BootButton boot_button_;
     PowerSaveTimer* power_save_timer_;
 
     void InitializePowerSaveTimer() {

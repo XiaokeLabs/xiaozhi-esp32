@@ -22,7 +22,7 @@
 class XINGZHI_CUBE_0_96OLED_ML307 : public DualNetworkBoard {
 private:
     i2c_master_bus_handle_t display_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     Display* display_;

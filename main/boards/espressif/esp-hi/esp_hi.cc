@@ -92,7 +92,7 @@ static const led_strip_rmt_config_t bsp_rmt_config = {
 
 class EspHi : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button audio_wake_button_;
     Button move_wake_button_;
     anim::EmojiWidget* display_ = nullptr;

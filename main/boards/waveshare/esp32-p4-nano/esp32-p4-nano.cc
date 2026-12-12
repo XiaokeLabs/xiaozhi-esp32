@@ -76,7 +76,7 @@ protected:
 class WaveshareEsp32p4nano : public WaveshareEsp32p4nanoBase {
 private:
     i2c_master_bus_handle_t codec_i2c_bus_;
-    Button boot_button_;
+    BootButton boot_button_;
     LcdDisplay *display__;
     EspVideo* camera_ = nullptr;
     CustomBacklight *backlight_;

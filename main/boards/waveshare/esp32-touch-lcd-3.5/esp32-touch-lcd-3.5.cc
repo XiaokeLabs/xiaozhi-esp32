@@ -99,7 +99,7 @@ st7796_lcd_init_cmd_t st7796_lcd_init_cmds[] = {
 
 class WaveshareEsp32TouchLCD3inch5 : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button pwr_button_;
     Pmic* pmic_ = nullptr;
     i2c_master_bus_handle_t i2c_bus_;

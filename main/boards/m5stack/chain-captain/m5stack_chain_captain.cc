@@ -71,7 +71,7 @@ typedef enum {
 
 class M5StackChainCaptainBoard : public WifiBoard {
 private:
-    Button boot_button_;
+    BootButton boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
     LcdDisplay* display_;

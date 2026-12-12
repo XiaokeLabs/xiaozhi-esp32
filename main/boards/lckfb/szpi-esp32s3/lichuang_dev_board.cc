@@ -8,7 +8,6 @@
 #include "i2c_device.h"
 #include "esp32_camera.h"
 #include "mcp_server.h"
-#include "press_to_talk_mcp_tool.h"
 
 #include <esp_log.h>
 #include <esp_lcd_panel_vendor.h>
@@ -63,11 +62,10 @@ class LichuangDevBoard : public WifiBoard {
 private:
     i2c_master_bus_handle_t i2c_bus_;
     i2c_master_dev_handle_t pca9557_handle_;
-    Button boot_button_;
+    BootButton boot_button_;
     Display* display_;
     Pca9557* pca9557_;
     Esp32Camera* camera_;
-    PressToTalkMcpTool* press_to_talk_tool_ = nullptr;
 
     void InitializeI2c() {
         // Initialize I2C peripheral
@@ -108,21 +106,7 @@ private:
                 EnterWifiConfigMode();
                 return;
             }
-            // In press-to-talk mode the click event is handled by press down/up
-            if (!press_to_talk_tool_ || !press_to_talk_tool_->IsPressToTalkEnabled()) {
-                app.ToggleChatState();
-            }
-        });
-
-        boot_button_.OnPressDown([this]() {
-            if (press_to_talk_tool_ && press_to_talk_tool_->IsPressToTalkEnabled()) {
-                Application::GetInstance().StartListening();
-            }
-        });
-        boot_button_.OnPressUp([this]() {
-            if (press_to_talk_tool_ && press_to_talk_tool_->IsPressToTalkEnabled()) {
-                Application::GetInstance().StopListening();
-            }
+            app.ToggleChatState();
         });
 
 #if CONFIG_USE_DEVICE_AEC
@@ -273,10 +257,6 @@ private:
                 EnterWifiConfigMode();
                 return true;
             });
-
-        // Allow switching between press-to-talk (长按说话) and click-to-talk (单击唤醒)
-        press_to_talk_tool_ = new PressToTalkMcpTool();
-        press_to_talk_tool_->Initialize();
     }
 
 public:

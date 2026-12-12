@@ -66,7 +66,7 @@ public:
 
 class CustomBoard : public WifiBoard {
 private:
-    CustomButton boot_button_;
+    BootButton boot_button_;
     CustomButton pwr_button_;
     i2c_master_bus_handle_t i2c_bus_;
     LcdDisplay* display_;
