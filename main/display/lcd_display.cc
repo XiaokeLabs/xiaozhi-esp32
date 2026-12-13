@@ -431,6 +431,8 @@ void LcdDisplay::SetupUI() {
     lv_obj_set_size(container_, LV_HOR_RES, LV_VER_RES);
     lv_obj_set_style_radius(container_, 0, 0);
     lv_obj_set_flex_flow(container_, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(container_, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_START);
     lv_obj_set_style_pad_all(container_, 0, 0);
     lv_obj_set_style_border_width(container_, 0, 0);
     lv_obj_set_style_pad_row(container_, 0, 0);
@@ -510,6 +512,12 @@ void LcdDisplay::SetupUI() {
     lv_label_set_text(status_label_, Lang::Strings::INITIALIZING);
     lv_obj_align(status_label_, LV_ALIGN_CENTER, 0, 0);
 
+    // Let the visible image take its own row above the scrolling conversation.
+    emoji_image_ = lv_img_create(container_);
+    const int status_extra = std::max<int>(0, text_font->line_height - icon_font->line_height);
+    lv_obj_set_style_margin_top(emoji_image_, status_extra + lvgl_theme->spacing(4), 0);
+    lv_obj_add_flag(emoji_image_, LV_OBJ_FLAG_HIDDEN);
+
     /* Content - Chat area */
     content_ = lv_obj_create(container_);
     lv_obj_set_style_radius(content_, 0, 0);
@@ -523,6 +531,27 @@ void LcdDisplay::SetupUI() {
     // Enable scrolling for chat content
     lv_obj_set_scrollbar_mode(content_, LV_SCROLLBAR_MODE_OFF);
     lv_obj_set_scroll_dir(content_, LV_DIR_VER);
+
+    // Keep the latest bubble visible when an image appears after the message.
+    lv_obj_add_event_cb(
+        content_,
+        [](lv_event_t* event) {
+            auto chat = lv_event_get_target_obj(event);
+            auto previous = static_cast<const lv_area_t*>(lv_event_get_param(event));
+            const int lost_height = lv_area_get_height(previous) - lv_obj_get_height(chat);
+            auto last = lv_obj_get_child(chat, -1);
+            if (lost_height <= 0 || !last) {
+                return;
+            }
+            // Follow an in-flight auto-scroll, but leave a reader of older messages in place.
+            lv_point_t end;
+            lv_obj_get_scroll_end(chat, &end);
+            const int pending = end.y - lv_obj_get_scroll_y(chat);
+            if (lv_obj_get_scroll_bottom(chat) <= lost_height + pending) {
+                lv_obj_scroll_to_view(last, LV_ANIM_OFF);
+            }
+        },
+        LV_EVENT_SIZE_CHANGED, nullptr);
 
     // Create a flex container for chat messages
     lv_obj_set_flex_flow(content_, LV_FLEX_FLOW_COLUMN);
@@ -543,11 +572,6 @@ void LcdDisplay::SetupUI() {
     lv_obj_set_style_text_color(low_battery_label_, lv_color_white(), 0);
     lv_obj_center(low_battery_label_);
     lv_obj_add_flag(low_battery_popup_, LV_OBJ_FLAG_HIDDEN);
-
-    emoji_image_ = lv_img_create(screen);
-    lv_obj_align(emoji_image_, LV_ALIGN_TOP_MID, 0,
-                 text_font->line_height + lvgl_theme->spacing(8));
-    lv_obj_add_flag(emoji_image_, LV_OBJ_FLAG_HIDDEN);
 
     // Display AI logo while booting
     emoji_label_ = lv_label_create(screen);
